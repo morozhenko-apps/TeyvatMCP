@@ -1,6 +1,7 @@
 import logging
 import os
 from pathlib import Path
+from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
@@ -24,27 +25,27 @@ def create_server(service: ReadService) -> FastMCP:
             raise ToolError("READ_FAILED") from None
 
     @server.tool(annotations=read_only)
-    async def get_roster() -> dict:
+    async def get_roster() -> dict[str, Any]:
         """List the configured owner's characters, levels, constellations and weapons."""
         return await safe(service.roster)
 
     @server.tool(annotations=read_only)
-    async def get_character_build(character_id: int) -> dict:
+    async def get_character_build(character_id: int) -> dict[str, Any]:
         """Read an owned character's equipment, talents, and provider-reported stats by ID."""
         return await safe(service.build, character_id)
 
     @server.tool(annotations=read_only)
-    async def get_daily_status() -> dict:
+    async def get_daily_status() -> dict[str, Any]:
         """Read resin, expedition and daily-task status without claiming rewards."""
         return await safe(service.daily)
 
     @server.tool(annotations=read_only)
-    async def get_account() -> dict:
+    async def get_account() -> dict[str, Any]:
         """Read the configured owner's aggregate account statistics."""
         return await safe(service.account)
 
     @server.tool(annotations=read_only)
-    async def get_exploration() -> dict:
+    async def get_exploration() -> dict[str, Any]:
         """Read region exploration and offerings as reported by HoYoLAB."""
         return await safe(service.exploration)
 

@@ -100,3 +100,29 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
             "get_roster", "get_character_build", "get_daily_status", "get_account", "get_exploration"
         })
         self.assertTrue(all(tool.annotations.readOnlyHint for tool in tools))
+
+        self.assertTrue(all(tool.outputSchema is not None for tool in tools))
+
+    async def test_structured_protocol(self):
+        from mcp.shared.memory import create_connected_server_and_client_session
+        from teyvat_mcp.server import create_server
+        server = create_server(self.service)
+        calls = {
+            "get_roster": {},
+            "get_character_build": {"character_id": 123},
+            "get_daily_status": {},
+            "get_account": {},
+            "get_exploration": {},
+        }
+        async with create_connected_server_and_client_session(server) as session:
+            for name, args in calls.items():
+                with self.subTest(tool=name):
+                    result = await session.call_tool(name, args)
+                    self.assertFalse(result.isError)
+                    self.assertIsInstance(result.structuredContent, dict)
+                    self.assertEqual(result.structuredContent["source"], "HoYoLAB")
+                    self.assertIn("data", result.structuredContent)
+                    self.assertIn("fetched_at", result.structuredContent)
+                    self.assertIn("cached", result.structuredContent)
+            denied = await session.call_tool("get_character_build", {"character_id": 456})
+            self.assertTrue(denied.isError)
