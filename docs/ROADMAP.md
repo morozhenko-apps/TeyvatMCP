@@ -7,6 +7,10 @@ Target: a self-hosted, single-owner, read-only MCP for Genshin Impact on Cloudfl
 Prioritize fresh personal account data and the existing five read tools. Leave recommendations and analysis to the MCP client. Review existing TypeScript HoYoLAB libraries and MCP implementations for endpoint compatibility, v2 credentials, Workers runtime compatibility, maintenance and licensing before choosing reuse or a minimal adapter. No third-party code reuse is approved solely by this roadmap.
 
 ## Migration
+
+The project overview uses the root of the configured deployment. The Morozhenko
+instance is planned at `https://teyvat.morozhenko.com/`; independent installations
+use their own origin for both the overview and the authenticated MCP endpoint.
 1. Audit the existing genshin.py read contracts, regional endpoints, signing, errors and dependency licenses. Establish live Python baseline with owner approval; use synthetic fixtures in Git.
 2. Prove minimal TypeScript HoYoLAB adapter in Workers before porting the remaining tools. Allowlist reads only, validate configured UID and character membership, normalize errors, preserve source provenance and observation timestamps. No password login, reward claims or arbitrary endpoints.
 3. Port the five existing MCP tools and contract tests. Keep Python as reference until parity and rollback acceptance. Separate domain, provider, transport, auth, config and storage modules.

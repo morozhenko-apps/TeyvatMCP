@@ -14,6 +14,21 @@ Use a bounded, per-process, monotonic TTL cache and a single async lock to coale
 
 Cloudflare Worker (TypeScript) → authenticated Streamable HTTP MCP → portable read service → HoYoLAB adapter. Runtime bindings are injected at the edge; domain and provider logic must not depend on Cloudflare. Use strict TypeScript, generic Wrangler configuration, Worker Secrets and optional bounded KV caching. Evaluate the Workers OAuth provider pattern, with independent owner authentication and explicit resource/scope checks. No developer-specific infrastructure, persistent private snapshots or mandatory telemetry. Keep the current Python baseline until live parity and rollback acceptance. See [roadmap](ROADMAP.md) for gates.
 
+## Worker protocol and presentation
+
+The Worker uses stateless MCP Streamable HTTP. Instantiate the SDK server and
+transport per authorized request. Retain the single-owner read service across
+requests where the runtime permits it, but create no protocol sessions or account
+snapshots. Bound the request body before JSON parsing. Fixed error codes can cross
+the MCP boundary. The incoming HTTP request and the provider response must not be
+logged.
+
+The project overview at `/` is static and can be served independently of account
+configuration. It creates no provider client and uses no analytics or third-party
+assets. Account reads remain protected at `/mcp`, including discovery of tools.
+An unconfigured deployment keeps the protocol endpoint and its authorization
+metadata unavailable.
+
 ## Evolution
 Prioritize personal account data; analytical decisions remain with the MCP client. Investigate additional personal inventory and wish-history coverage separately. Optional GOOD imports must carry snapshot provenance and observation time. Defer public reference adapters (Enka and Traveler.moe) until account parity is accepted; keep them isolated from private credentials and prefer maintained upstream data over a local game database. Normalized schema with text labels, pagination and bounded batches, SQLite history only after explicit retention and deletion design, OS credential store, and authenticated remote transport after security review remain possible extensions. No SQLite or network listener in the local baseline. Do not implement MCP OAuth by inventing a token protocol; use reviewed standards-compatible provider and server-side owner enforcement.
 
