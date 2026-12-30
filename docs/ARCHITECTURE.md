@@ -10,6 +10,10 @@ The adapter exposes only roster, raw detailed character data, user statistics an
 
 Use a bounded, per-process, monotonic TTL cache and a single async lock to coalesce requests and avoid bursts. Default 60 seconds is provisional, not measured provider freshness. A fetch timestamp indicates observation time, not the exact game update timestamp. On expiry and upstream failure return an explicit error, never a false fresh snapshot. Do not retain persistent private payloads in the baseline.
 
+## Target architecture (planned)
+
+Cloudflare Worker (TypeScript) → authenticated Streamable HTTP MCP → portable read service → HoYoLAB adapter. Runtime bindings are injected at the edge; domain and provider logic must not depend on Cloudflare. Use strict TypeScript, generic Wrangler configuration, Worker Secrets and optional bounded KV caching. Evaluate the Workers OAuth provider pattern, with independent owner authentication and explicit resource/scope checks. No developer-specific infrastructure, persistent private snapshots or mandatory telemetry. Keep the current Python baseline until live parity and rollback acceptance. See [roadmap](ROADMAP.md) for gates.
+
 ## Evolution
 Separate adapters for Enka and Traveler.moe, normalized schema with text labels, pagination and bounded batches, SQLite history only after explicit retention and deletion design, OS credential store, and authenticated remote transport after security review. No SQLite or network listener in the local baseline. Do not implement MCP OAuth by inventing a token protocol; use reviewed standards-compatible provider and server-side owner enforcement.
 
