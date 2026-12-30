@@ -43,6 +43,7 @@ the data you receive.
 
 See the [development guide](docs/README.md) for technical details and tests.
 Report bugs or suggest features through [Issues](https://github.com/morozhenko-apps/TeyvatMCP/issues).
+External pull requests and code contributions are not accepted.
 Please use synthetic examples and do not share account credentials or private
 account data. Report security issues privately using the [security policy](SECURITY.md).
 
