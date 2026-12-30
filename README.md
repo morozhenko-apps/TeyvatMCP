@@ -2,29 +2,52 @@
   <img src="assets/teyvat-mcp.svg" alt="TeyvatMCP logo" width="128">
 </p>
 
-# TeyvatMCP
+<h1 align="center">TeyvatMCP</h1>
+<p align="center"><strong>Explore your Genshin Impact account with ChatGPT.</strong></p>
 
-TeyvatMCP is a self-hosted, single-owner MCP server for reading Genshin Impact
-account data. Connect an MCP client to inspect your roster, character builds,
-daily status, account stats and exploration.
+TeyvatMCP connects your Genshin Impact account data from HoYoLAB to ChatGPT
+or another compatible AI assistant. Ask about your characters, weapons,
+artifacts and exploration progress without manually copying your stats
+or uploading screenshots.
 
-| Tool | Account data |
-| --- | --- |
-| `get_roster` | Owned characters, levels, constellations and equipped weapons |
-| `get_character_build` | Equipment, artifact stats, talents and reported properties for one owned character |
-| `get_daily_status` | Resin, expeditions and daily tasks |
-| `get_account` | Aggregate account stats |
-| `get_exploration` | Region exploration and offerings |
+## What you can do
 
-Responses include the data source and when it was fetched. TeyvatMCP exposes
-read tools only. Each installation is bound to an owner and a configured game
-account. HoYoLAB availability, account settings and credential lifetime affect
-which reads succeed.
+- Review your character roster, levels, constellations and weapons.
+- Ask for advice on character builds, artifacts, talents and team composition
+  using your actual character data.
+- Check your resin, expeditions and daily tasks.
+- Review your account stats and exploration progress.
 
-- [Set up TeyvatMCP](docs/PERSONAL_SETUP.md)
-- [Development and verification](docs/README.md)
-- [Report a security issue](SECURITY.md)
-- [Support the project](https://buymeacoffee.com/morozhen_ko)
+The assistant uses the available account data to answer your questions.
+TeyvatMCP only reads data. It cannot change your builds, spend resources
+or perform actions in the game.
 
-The project is independent of HoYoverse. Original project code is provided under
-[Apache-2.0](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md).
+## Getting started
+
+You run your own copy of TeyvatMCP on Cloudflare Workers and connect your
+own HoYoLAB account. Your computer does not need to stay online. You need
+a compatible MCP client, such as ChatGPT with custom app support.
+
+Follow the [setup guide](docs/PERSONAL_SETUP.md) to connect your account.
+This is self-hosted software, not a shared account service.
+
+## Version 1.0.0
+
+All five account-reading tools are implemented. Automatic deployment,
+rollback and live roster reads have been verified on one installation.
+Full live verification of all tools and a fresh independent installation
+remain outstanding. HoYoLAB availability and account settings can affect
+the data you receive.
+
+## Development and feedback
+
+See the [development guide](docs/README.md) for technical details and tests.
+Report bugs or suggest features through [Issues](https://github.com/morozhenko-apps/TeyvatMCP/issues).
+Please use synthetic examples and do not share account credentials or private
+account data. Report security issues privately using the [security policy](SECURITY.md).
+
+If you find the project useful, you can [support its development](https://buymeacoffee.com/morozhen_ko).
+
+TeyvatMCP is an independent project and is not affiliated with HoYoverse.
+Original project code is licensed under [Apache-2.0](LICENSE).
+See [third-party notices](THIRD_PARTY_NOTICES.md).
