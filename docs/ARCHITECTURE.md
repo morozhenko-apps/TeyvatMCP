@@ -43,6 +43,16 @@ holds client and grant state only. Use separate namespaces and credentials for
 each environment. The GitHub connection used by Workers Builds is independent
 of the GitHub OAuth App used for sign-in.
 
+The consent page sends an origin-only referrer so an HTTPS form submission
+carries the same-origin `Origin` header without disclosing its path or query.
+The consent handler still rejects absent, opaque and foreign origins, and
+redirection responses suppress the referrer. The form response switches to a
+GET and permits navigation only to the configured client callback or GitHub
+sign-in. After owner authentication,
+MCP initialization and tool discovery can run before HoYoLAB credentials
+are provisioned. Calls that need those credentials return a fixed
+`SERVICE_NOT_CONFIGURED` tool error.
+
 ## Evolution
 Prioritize personal account data; analytical decisions remain with the MCP client. Investigate additional personal inventory and wish-history coverage separately. Optional GOOD imports must carry snapshot provenance and observation time. Defer public reference adapters (Enka and Traveler.moe) until account parity is accepted; keep them isolated from private credentials and prefer maintained upstream data over a local game database. Normalized schema with text labels, pagination and bounded batches, SQLite history only after explicit retention and deletion design, OS credential store, and authenticated remote transport after security review remain possible extensions. No SQLite or network listener in the local baseline. Do not implement MCP OAuth by inventing a token protocol; use reviewed standards-compatible provider and server-side owner enforcement.
 
