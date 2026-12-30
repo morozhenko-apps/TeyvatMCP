@@ -17,9 +17,8 @@ Cloudflare Worker (TypeScript) → authenticated Streamable HTTP MCP → portabl
 ## Worker protocol and presentation
 
 The Worker uses stateless MCP Streamable HTTP. Instantiate the SDK server and
-transport per authorized request. Retain the single-owner read service across
-requests where the runtime permits it, but create no protocol sessions or account
-snapshots. Bound the request body before JSON parsing. Fixed error codes can cross
+transport per authorized request. Use a request-local read service. Keep transport sessions and account snapshots
+out of persistent storage. Bound the request body before JSON parsing. Fixed error codes can cross
 the MCP boundary. The incoming HTTP request and the provider response must not be
 logged.
 

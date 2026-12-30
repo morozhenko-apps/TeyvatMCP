@@ -25,7 +25,7 @@ server, redirect URI validation, TLS, per-owner rate limits and authorization
 isolation. Successful offline mock tests alone are **not** deployment approval.
 
 Worker OAuth grants expire after seven days and issue 15-minute access tokens.
-Revoking the GitHub App prevents further GitHub sign-in via that grant. To also
+Revoking the GitHub authorization removal invalidates the corresponding upstream authorization. To also
 invalidate existing MCP grants, disable remote access or rotate the configured
 grant-generation secret and remove affected OAuth grants. The Worker validates
 the generation at token exchange and at resource access. Never reuse a previous
