@@ -105,6 +105,7 @@ def create_http_server(
             issuer_url=issuer,
             resource_server_url=resource,
             required_scopes=[READ_SCOPE],
+            validate_token_resource=True,
         ),
         token_verifier=verifier,
     )
