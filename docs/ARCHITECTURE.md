@@ -37,3 +37,20 @@ deployment, choose an OAuth provider supporting ChatGPT's interactive
 authorization flow, implement and test the upstream verifier, validate
 discovery, refresh, revocation and audience binding, apply request limits,
 and test access denial end to end. Tunnel exposure is a separate approval.
+
+## HoYoLAB migration contract
+
+Source inspection of the owner-supplied genshin.py 1.7.32 Python source archive establishes the following candidate transport contract (not live Worker acceptance):
+
+| Operation | Method | Relative endpoint | Additional payload |
+| --- | --- | --- | --- |
+| Roster | POST | character/list | None |
+| Build | POST | character/detail | character_ids (one owned ID) |
+| Profile | GET | index | None |
+| Daily | GET | dailyNote | None |
+
+Every request carries the configured role_id and recognized server. Overseas UID prefixes (all digits before the last eight) are 6, 7, 8, 18 and 9, mapping to os_usa, os_euro, os_asia, os_asia and os_cht. Start with overseas only; reject other prefixes until a separately verified Chinese transport exists. Overseas DS uses timestamp, six ASCII letters and MD5 over the protocol salt/timestamp/nonce string; Chinese DS additionally signs body and sorted query. MD5 is protocol compatibility only, never OAuth security. Verify Worker runtime support and deterministic vectors before adoption.
+
+The raw upstream schema is not the existing MCP schema: Python models rename fields and convert types. Profile maps role to info, world_explorations to explorations, homes to teapot; exploration_percentage is in tenths of a percent. Daily notes map finished_task_num to completed_commissions and convert recovery seconds to serialized durations. Preserve unknown versus zero; do not blindly reproduce model defaults. Build already uses raw data with an explicit field allowlist and property_map. Roster and daily/profile require explicit normalization and parity fixtures. Avoid the redundant roster request in get_genshin_user only after parity verification. Do not reproduce request_game_record's background character database update or daily autoauth privacy mutation.
+
+Use a fixed HTTPS origin and endpoint allowlist, reject redirects, bound response size and request duration, sanitize all upstream failures, and do not forward cookies to arbitrary destinations. No automatic credential refresh or challenge bypass. Transport and normalization tests must use synthetic data; live acceptance remains separate. Source archive contains Python files only; distribution license verification remains open. No source code copied into the repository by this audit.
