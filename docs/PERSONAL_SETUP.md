@@ -49,14 +49,32 @@ visibility in HoYoLAB if a read fails. Keep raw payloads outside diagnostics.
 
 ## Updates and rollback
 
-Cloudflare Workers Builds can connect this repository through its GitHub
-integration. After approving production updates, select `main` as the
-production branch, use `worker` as the root directory, set
-`npm run check && npm test` as the build command, and set `npm run deploy` as
-the deploy command. Configure the three `TEYVAT_BUILD_*` values in the build
-environment. Keep preview builds disabled for the production Worker.
-Use a separately configured Worker for staged acceptance. The GitHub Apps for
-source access and owner sign-in have independent permissions and credentials.
+In the Worker dashboard, open **Settings > Build** and connect the GitHub
+repository. Enable production builds after the Worker code reaches `main`.
+
+| Workers Builds setting | Value |
+| --- | --- |
+| Production branch | `main` |
+| Root directory | `worker` |
+| Build command | `npm run check && npm test` |
+| Deploy command | `npm run deploy` |
+| Preview builds | Disabled |
+| Build watch paths, Include | `worker/*` |
+| Build watch paths, Exclude | `*.md`, `worker/docs/*` |
+
+Remove the default `*` from the Include list. The filters are relative to the
+repository and are evaluated per push. Cloudflare may bypass path filters for
+empty or large pushes.
+
+Under **Build variables and secrets**, set `NODE_VERSION` to `24` and provide
+`TEYVAT_BUILD_WORKER_NAME`, `TEYVAT_BUILD_DOMAIN` and
+`TEYVAT_BUILD_OAUTH_KV_ID`. Use the ID of the KV namespace already bound as
+`OAUTH_KV` on the deployed Worker. Wrangler deploys the generated configuration
+with `keep_vars: true`, so runtime variables set in the dashboard and existing
+encrypted secrets carry forward. Keep OAuth and HoYoLAB credentials in the
+Worker's runtime settings. The GitHub connection for builds is separate from
+the OAuth App used for owner sign-in. Use a separate Worker for staged
+acceptance.
 
 For rollback, disable remote access through `TEYVAT_ENABLED`, rotate the grant
 generation when access may have been exposed, and restore an accepted Worker
