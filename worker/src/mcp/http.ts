@@ -2,7 +2,7 @@ import { permitsRead, OwnerPolicy, VerifiedGrant } from "../auth/owner";
 import { ReadService } from "../service";
 
 export type Verify = (request: Request) => Promise<VerifiedGrant | null>;
-export type ProtocolHandler = (request: Request, service: ReadService) => Promise<Response>;
+export type ProtocolHandler = (request: Request, service: () => ReadService) => Promise<Response>;
 
 // No default verifier or public fallback. Protocol implementation is injected.
 export function protectedMcp(policy: OwnerPolicy, verify: Verify,
@@ -26,7 +26,7 @@ export function protectedMcp(policy: OwnerPolicy, verify: Verify,
       if (!permitsRead(grant, policy)) return reply(403);
       if (request.method !== "POST" && request.method !== "GET" && request.method !== "DELETE")
         return reply(405, { Allow: "POST, GET, DELETE" });
-      const response = await protocol(request, service());
+      const response = await protocol(request, service);
       const headers = new Headers(response.headers);
       headers.set("Cache-Control", "no-store");
       return new Response(response.body, { status: response.status, headers });

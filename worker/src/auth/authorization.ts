@@ -1,6 +1,6 @@
 import { AuthorizationError, type AuthRequest, type OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 import { failure } from "../response";
-import { githubSignIn, githubVerifier, isGithubOwner } from "./github";
+import { GITHUB_AUTHORIZE_URL, githubSignIn, githubVerifier, isGithubOwner } from "./github";
 import { CALLBACK_PATH, OWNER_SUBJECT, READ_SCOPE, type Settings } from "./settings";
 
 interface UpstreamState {
@@ -28,10 +28,10 @@ function safeLocation(settings: Settings, auth: AuthRequest, location: string | 
     !values.has(kind === "code" ? "error" : "code");
 }
 
-function redirect(location: string, headers: Headers): Response {
+function redirect(location: string, headers: Headers, status = 302): Response {
   headers.set("Location", location);
   headers.set("Referrer-Policy", "no-referrer");
-  return new Response(null, { status: 302, headers });
+  return new Response(null, { status, headers });
 }
 
 function escapeHtml(value: string): string {
@@ -44,9 +44,11 @@ async function consentPage(settings: Settings, request: Request, oauth: OAuthHel
   const details = await oauth.describeConsent(auth);
   const consent = await oauth.beginConsent(auth);
   consent.headers.set("Content-Type", "text/html; charset=utf-8");
-  consent.headers.set("Referrer-Policy", "no-referrer");
+  consent.headers.set("Referrer-Policy", "strict-origin");
   consent.headers.set("X-Content-Type-Options", "nosniff");
-  consent.headers.set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
+  const callbackOrigin = new URL(auth.redirectUri).origin;
+  consent.headers.set("Content-Security-Policy",
+    `default-src 'none'; frame-ancestors 'none'; form-action 'self' ${GITHUB_AUTHORIZE_URL} ${callbackOrigin}; base-uri 'none'`);
   return new Response(`<!doctype html><html lang="en"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Connect to TeyvatMCP</title><h1>Connect to TeyvatMCP</h1>
@@ -75,7 +77,7 @@ async function consentDecision(settings: Settings, request: Request, oauth: OAut
     const denied = await oauth.denyConsent(request, handle);
     const location = denied.headers.get("Location");
     return location && safeLocation(settings, denied.request, location, "error")
-      ? redirect(location, denied.headers) : failure(403);
+      ? redirect(location, denied.headers, 303) : failure(403);
   }
   if (decision !== "approve") return failure(400);
 
@@ -87,7 +89,7 @@ async function consentDecision(settings: Settings, request: Request, oauth: OAut
     headers: approved.headers,
   });
   const signIn = await githubSignIn(settings, upstream.state, verifier);
-  return redirect(signIn.href, upstream.headers);
+  return redirect(signIn.href, upstream.headers, 303);
 }
 
 async function githubCallback(settings: Settings, request: Request, oauth: OAuthHelpers,

@@ -1,6 +1,8 @@
 import { boundedBody } from "../response";
 import { CALLBACK_PATH, type Settings } from "./settings";
 
+export const GITHUB_AUTHORIZE_URL = "https://github.com/login/oauth/authorize";
+
 function base64Url(bytes: Uint8Array): string {
   return btoa(String.fromCharCode(...bytes)).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
@@ -11,7 +13,7 @@ export function githubVerifier(): string {
 
 export async function githubSignIn(settings: Settings, state: string, verifier: string): Promise<URL> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
-  const url = new URL("https://github.com/login/oauth/authorize");
+  const url = new URL(GITHUB_AUTHORIZE_URL);
   url.search = new URLSearchParams({
     client_id: settings.githubClientId,
     redirect_uri: settings.origin + CALLBACK_PATH,
