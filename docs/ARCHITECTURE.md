@@ -29,6 +29,21 @@ assets. Account reads remain protected at `/mcp`, including discovery of tools.
 An unconfigured deployment keeps the protocol endpoint and its authorization
 metadata unavailable.
 
+## Worker owner authorization
+
+GitHub OAuth signs in the owner. The Worker verifies the numeric GitHub user ID
+on each new login, with no repository scopes. Cloudflare Workers OAuth Provider
+handles MCP client registration, consent and upstream state, authorization code
+exchange, protected-resource discovery, token expiry and revocation. Both OAuth
+flows require S256 PKCE. The deployment pins eligible client redirect URLs and
+grants exactly `teyvat:read` for its HTTPS `/mcp` resource. Checks run before any
+HoYoLAB client is constructed. GitHub credentials and upstream tokens never
+enter MCP grants or responses. A deployment secret identifies the current grant
+generation; rotating it invalidates existing access and refresh tokens. OAuth KV
+holds client and grant state only. Use separate namespaces and credentials for
+each environment. The GitHub connection used by Workers Builds is independent
+of the GitHub OAuth App used for sign-in.
+
 ## Evolution
 Prioritize personal account data; analytical decisions remain with the MCP client. Investigate additional personal inventory and wish-history coverage separately. Optional GOOD imports must carry snapshot provenance and observation time. Defer public reference adapters (Enka and Traveler.moe) until account parity is accepted; keep them isolated from private credentials and prefer maintained upstream data over a local game database. Normalized schema with text labels, pagination and bounded batches, SQLite history only after explicit retention and deletion design, OS credential store, and authenticated remote transport after security review remain possible extensions. No SQLite or network listener in the local baseline. Do not implement MCP OAuth by inventing a token protocol; use reviewed standards-compatible provider and server-side owner enforcement.
 

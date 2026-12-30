@@ -23,3 +23,13 @@ token, provider outage, failed refresh, and untrusted client registration.
 Verify protected-resource metadata, CSRF/state handling at the authorization
 server, redirect URI validation, TLS, per-owner rate limits and authorization
 isolation. Successful offline mock tests alone are **not** deployment approval.
+
+Worker OAuth grants expire after seven days and issue 15-minute access tokens.
+Revoking the GitHub App prevents further GitHub sign-in via that grant. To also
+invalidate existing MCP grants, disable remote access or rotate the configured
+grant-generation secret and remove affected OAuth grants. The Worker validates
+the generation at token exchange and at resource access. Never reuse a previous
+generation when rolling back. Edge rate limiting uses the connecting address
+for short-lived admission decisions; the application does not collect it in
+logs or store it with OAuth records. Keep Workers observability and invocation
+logs disabled for this deployment.
