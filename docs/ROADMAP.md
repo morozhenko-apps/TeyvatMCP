@@ -19,7 +19,7 @@ use their own origin for both the overview and the authenticated MCP endpoint.
 6. Establish reproducible npm lockfile, strict TypeScript, local synthetic tests, typecheck and Wrangler dry-run. Use generic example configuration, user-created bindings, optional CI with least privilege. Separate staging and production; no automatic live deployment without approval.
 7. Document English setup, credentials, OAuth, deployment, ChatGPT and independent MCP client configuration, troubleshooting, costs and unofficial API limitations. Support arbitrary owner domains or workers.dev where compatible. No developer infrastructure dependencies or default telemetry.
 8. Verify fresh independent deployment, live roster/build parity, expired credentials, upstream failures, rate limits, authorization isolation and rollback. Only then retire Python runtime. Keep public Enka and Traveler.moe adapters separate from private credentials.
-9. Before public release, audit current and historical exposure, dependency licenses and advisories, CI artifacts and docs. Proposed Apache-2.0 requires explicit license change approval; retain current proprietary license until then. Publish only after owner approval.
+9. Before public release, audit current and historical exposure, dependency licenses and advisories, CI artifacts and docs. Apache-2.0 applies to original project code. Publish only after owner approval.
 
 ## Dependency and provider evaluation
 
