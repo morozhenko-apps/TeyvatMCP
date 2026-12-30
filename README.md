@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/teyvat-mcp.svg" alt="TeyvatMCP logo" width="128">
+</p>
+
 # TeyvatMCP
 
 TeyvatMCP is a self-hosted, single-owner MCP server for reading Genshin Impact
