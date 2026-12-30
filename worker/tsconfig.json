@@ -3,13 +3,16 @@
     "target": "ES2022",
     "module": "CommonJS",
     "lib": [
-      "ES2022",
-      "DOM"
+      "ES2022"
     ],
     "strict": true,
     "rootDir": "src",
     "outDir": "dist",
-    "noEmitOnError": true
+    "noEmitOnError": true,
+    "esModuleInterop": true,
+    "types": [
+      "@cloudflare/workers-types"
+    ]
   },
   "include": [
     "src/**/*.ts"

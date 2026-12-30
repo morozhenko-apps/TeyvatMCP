@@ -1,3 +1,4 @@
+import { buildRow, dailyData, isObject, profileData, propertyMap, rosterRow, select } from "./providers/projection";
 import { ProviderError } from "./providers/hoyolab";
 
 type Data = Record<string, unknown>;
@@ -8,8 +9,6 @@ interface Provider {
   daily(): Promise<Data>;
 }
 type Envelope = { source: "HoYoLAB"; fetched_at: string; cached: boolean; data: Data };
-const isObject = (v: unknown): v is Data => typeof v === "object" && v !== null && !Array.isArray(v);
-const select = (v: Data, keys: string[]): Data => Object.fromEntries(keys.filter(k => Object.hasOwn(v, k)).map(k => [k, v[k]]));
 export class ReadService {
   private cache = new Map<string, { expires: number; value: Envelope }>();
   private pending = new Map<string, Promise<Envelope>>();
@@ -49,7 +48,7 @@ export class ReadService {
       const raw = await this.provider.roster();
       if (!Array.isArray(raw.list) || !raw.list.every(row => isObject(row) && Number.isSafeInteger(row.id)))
         throw new ProviderError("INVALID_ROSTER");
-      return { count: raw.list.length, characters: raw.list };
+      return { count: raw.list.length, characters: raw.list.map(rosterRow) };
     });
   }
   async build(id: number): Promise<Envelope> {
@@ -63,33 +62,14 @@ export class ReadService {
       const row = Array.isArray(raw.list) && raw.list.length === 1 ? raw.list[0] : null;
       if (!isObject(row) || !isObject(row.base) || row.base.id !== id)
         throw new ProviderError("INVALID_BUILD");
-      return { character: select(row, ["base", "weapon", "relics", "skills", "constellations",
-        "selected_properties", "base_properties", "extra_properties", "element_properties"]),
-        property_map: raw.property_map ?? null };
+      return { character: buildRow(row), property_map: propertyMap(raw.property_map) };
     });
   }
   daily(): Promise<Envelope> {
-    return this.read("daily", async () => {
-      const raw = await this.provider.daily();
-      // Preserve provider units until model parity is established.
-      const data = select(raw, ["current_resin", "max_resin", "resin_recovery_time",
-        "finished_task_num", "total_task_num", "is_extra_task_reward_received",
-        "current_expedition_num", "max_expedition_num", "expeditions",
-        "current_home_coin", "max_home_coin", "home_coin_recovery_time",
-        "remain_resin_discount_num", "resin_discount_num_limit"]);
-      if (Object.hasOwn(data, "finished_task_num")) data.completed_commissions = data.finished_task_num;
-      return data;
-    });
+    return this.read("daily", async () => dailyData(await this.provider.daily()));
   }
   private profile(): Promise<Envelope> {
-    return this.read("profile", async () => {
-      const raw = await this.provider.profile();
-      const result: Data = {};
-      for (const [from, to] of [["role", "info"], ["stats", "stats"], ["world_explorations", "explorations"], ["homes", "teapot"]]) {
-        if (Object.hasOwn(raw, from)) result[to] = raw[from];
-      }
-      return result;
-    });
+    return this.read("profile", async () => profileData(await this.provider.profile()));
   }
   async account(): Promise<Envelope> {
     const result = await this.profile();

@@ -51,3 +51,20 @@ test("daily preserves zero and missing fields", async () => {
   assert.equal(data.completed_commissions, 2);
   assert.equal(Object.hasOwn(data, "max_resin"), false);
 });
+test("provider fields outside the public projections never reach MCP data", async () => {
+  const service = new ReadService(provider({
+    roster: async () => ({ list: [{ id: 1, uid: "private", weapon: { name: "Synthetic", cookie: "private" } }] }),
+    build: async () => ({ list: [{ base: { id: 1, level: 0, nickname: "private" }, relics: [
+      { id: 10, main_property: { value: "12.5%", info: { property_type: 1, name: "Crit", uid: "private" } } },
+    ] }], property_map: { 1: { property_type: 1, name: "Crit" }, uid: "private" } }),
+    daily: async () => ({ current_resin: { token: "private" }, expeditions: [{ status: "Finished", uid: "private" }] }),
+  }));
+  assert.deepEqual((await service.roster()).data.characters, [{ id: 1, weapon: { name: "Synthetic" } }]);
+  assert.deepEqual((await service.build(1)).data, {
+    character: { base: { id: 1, level: 0 }, relics: [
+      { id: 10, main_property: { value: "12.5%", info: { property_type: 1, name: "Crit" } } },
+    ] },
+    property_map: { 1: { property_type: 1, name: "Crit" } },
+  });
+  assert.deepEqual((await service.daily()).data, { expeditions: [{ status: "Finished" }] });
+});

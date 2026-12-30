@@ -59,6 +59,7 @@ export class HoyolabReadTransport {
       const response = await this.#fetch(url, {
         method: post ? "POST" : "GET",
         redirect: "error",
+        cache: "no-store",
         signal: AbortSignal.timeout(30000),
         headers: {
           "accept": "application/json",
@@ -78,7 +79,7 @@ export class HoyolabReadTransport {
         throw new Error();
       }
       const reader = response.body.getReader();
-      const decoder = new TextDecoder("utf-8", { fatal: true });
+      const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: false });
       let size = 0, body = "";
       try {
         for (;;) {

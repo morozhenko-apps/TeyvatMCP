@@ -5,10 +5,20 @@
     "check": "tsc --noEmit",
     "build": "tsc",
     "test": "npm run build && node --test tests/*.test.cjs",
-    "bundle": "wrangler deploy --dry-run --config wrangler.example.jsonc"
+    "bundle": "wrangler deploy --dry-run --config wrangler.example.jsonc",
+    "deploy": "node scripts/deploy.mjs"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "5.20260730.1",
+    "miniflare": "5.20261217.1",
     "typescript": "5.9.3",
     "wrangler": "4.177.0"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "1.5.0",
+    "@modelcontextprotocol/sdk": "1.32.3"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

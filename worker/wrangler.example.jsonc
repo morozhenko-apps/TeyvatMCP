@@ -2,11 +2,17 @@
   "name": "teyvat-mcp",
   "main": "src/worker.ts",
   "compatibility_date": "2026-07-30",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public", "fetch_redirect_error"],
   "workers_dev": false,
   "preview_urls": false,
-  "observability": { "enabled": false },
-  "vars": {
-    "TEYVAT_LANG": "ru-ru",
-    "TEYVAT_CACHE_TTL": "60"
-  }
+  "keep_vars": true,
+  "observability": {
+    "enabled": false,
+    "logs": { "enabled": false, "invocation_logs": false },
+    "traces": { "enabled": false }
+  },
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "00000000000000000000000000000000" }],
+  "ratelimits": [
+    { "name": "TEYVAT_ADMISSION", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }
+  ]
 }
