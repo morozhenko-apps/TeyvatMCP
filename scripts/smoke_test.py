@@ -69,31 +69,27 @@ async def run(character_id):
                         failures += 1
                         continue
                     data = payload["data"]
-                    summary = ""
+
                     if name == "get_roster":
                         assert isinstance(data.get("characters"), list)
                         assert type(data.get("count")) is int and data["count"] == len(data["characters"]) > 0
-                        summary = f" count={data['count']}"
                     elif name == "get_character_build":
                         row = data["character"]
                         assert row["base"]["id"] == character_id
                         assert isinstance(row.get("relics"), list)
                         assert isinstance(row.get("skills"), list)
-                        summary = f" artifacts={len(row['relics'])} skills={len(row['skills'])}"
                     elif name == "get_daily_status":
                         assert type(data.get("current_resin")) is int
-                        summary = f" resin={data['current_resin']}"
                     elif name == "get_exploration":
                         assert isinstance(data.get("explorations"), list)
-                        summary = f" regions={len(data['explorations'])}"
                     else:
                         assert isinstance(data.get("stats"), dict)
                     assert payload["source"] == "HoYoLAB"
                     assert isinstance(payload["fetched_at"], str)
                     assert isinstance(payload["cached"], bool)
-                    print(f"{name}: PASS{summary}")
-                except Exception as exc:
-                    print(f"{name}: FAIL ({type(exc).__name__})")
+                    print(f"{name}: PASS")
+                except Exception:
+                    print(f"{name}: FAIL (VALIDATION_ERROR)")
                     failures += 1
     print(f"FAILED CHECKS: {failures}")
     return int(bool(failures))
