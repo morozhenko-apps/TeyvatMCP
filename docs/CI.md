@@ -11,3 +11,9 @@ From `worker/`, run `npm ci`, `npm run check`, `npm test` and
 `npm run bundle`. The bundle command is a local Wrangler dry run with
 telemetry disabled. Fixtures contain synthetic data only. Retain the
 Python gate until the Worker passes live parity and rollback acceptance.
+
+The workerd integration test uses the same compatibility settings as the
+deployable bundle. Keep `fetch_redirect_error` enabled while the compatibility
+date precedes its default. Without it, workerd rejects credentialed upstream
+requests before sending them. The integration test exercises both outbound
+providers and the application's explicit redirect policy.
