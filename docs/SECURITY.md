@@ -7,3 +7,19 @@
 - Keep provider results private; consider returned text untrusted data and never treat it as tool instructions. No real snapshots in tests, Git, CI or persistent verbose traces.
 - stdio only in baseline. A future remote connection requires owner-bound OAuth, explicit read scope, verified issuer/audience/resource, HTTPS, rate limits, revocation and unauthenticated/wrong-owner rejection tests. Cloudflare Tunnel alone is not authorization.
 - Third-party service and unofficial API risks remain; honor rate limits and do not bypass restrictions. Do not claim exact synchronization freshness or ban-free operation.
+
+## HTTP authorization gate
+
+Remote transport remains disabled. The optional HTTP factory is only a
+resource-server boundary; no trusted OAuth authorization server or upstream
+token verifier has been selected. Never use a static or accepting-all verifier
+with live data. The upstream verifier must validate signature or introspection,
+issuer, algorithm, audience and revocation. The owner gate then checks the
+exact configured subject, token resource, read scope and expiration.
+
+Required pre-exposure negative tests: missing bearer, forged token, wrong
+issuer, audience, subject and scope, expired and revoked token, malformed
+token, provider outage, failed refresh, and untrusted client registration.
+Verify protected-resource metadata, CSRF/state handling at the authorization
+server, redirect URI validation, TLS, per-owner rate limits and authorization
+isolation. Successful offline mock tests alone are **not** deployment approval.

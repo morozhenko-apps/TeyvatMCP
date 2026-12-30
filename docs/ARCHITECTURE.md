@@ -12,3 +12,24 @@ Use a bounded, per-process, monotonic TTL cache and a single async lock to coale
 
 ## Evolution
 Separate adapters for Enka and Traveler.moe, normalized schema with text labels, pagination and bounded batches, SQLite history only after explicit retention and deletion design, OS credential store, and authenticated remote transport after security review. No SQLite or network listener in the local baseline. Do not implement MCP OAuth by inventing a token protocol; use reviewed standards-compatible provider and server-side owner enforcement.
+
+## HTTP authorization preparation (disabled)
+
+The optional `create_http_server` factory composes the existing five tools with
+the MCP SDK resource-server implementation. It does **not** create an OAuth
+authorization server, listen on a socket, or alter the stdio entrypoint.
+
+An externally reviewed `TokenVerifier` MUST validate cryptographic signature
+or trusted token introspection, issuer, algorithm, audience, expiry and
+revocation. The additional `OwnerTokenVerifier` rejects missing or expired
+tokens, any subject other than the configured owner, missing `teyvat:read`
+scope, or a token with a resource other than the exact public HTTPS `/mcp`
+URL. The SDK publishes OAuth protected-resource metadata and returns a 401
+challenge for unauthenticated requests.
+
+Never supply a permissive test verifier to a deployed server. There is no
+configuration-only way to enable HTTP in the current entrypoint. Before any
+deployment, choose an OAuth provider supporting ChatGPT's interactive
+authorization flow, implement and test the upstream verifier, validate
+discovery, refresh, revocation and audience binding, apply request limits,
+and test access denial end to end. Tunnel exposure is a separate approval.
