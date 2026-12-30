@@ -27,8 +27,8 @@ test("cross-origin denied", async () => {
 });
 test("verified owner reaches protocol with no-store", async () => {
   const service = {};
-  const handler = protectedMcp(policy, async () => valid, () => service, async (_, s) => {
-    assert.equal(s, service);
+  const handler = protectedMcp(policy, async () => valid, () => service, async (_, createService) => {
+    assert.equal(createService(), service);
     return new Response("ok");
   });
   const result = await handler(request());

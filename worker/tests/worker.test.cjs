@@ -45,6 +45,8 @@ test("Given the Worker bundle when deployed locally then only the authorized own
     TEYVAT_GITHUB_CLIENT_SECRET: "synthetic-client-secret",
     TEYVAT_GITHUB_OWNER_ID: "42",
     TEYVAT_GRANT_GENERATION: "a".repeat(64),
+  };
+  const gameBindings = {
     TEYVAT_UID: "800000001",
     TEYVAT_LTUID: "99",
     TEYVAT_LTOKEN: "synthetic-cookie",
@@ -147,13 +149,21 @@ test("Given the Worker bundle when deployed locally then only the authorized own
   async function consent(decision) {
     const page = await authorize();
     assert.equal(page.status, 200);
+    assert.equal(page.headers.get("referrer-policy"), "strict-origin");
+    assert.match(page.headers.get("content-security-policy"),
+      /(?:^|; )form-action 'self' https:\/\/github\.com\/login\/oauth\/authorize https:\/\/chatgpt\.com;/);
     const html = await page.text();
     assert.match(html, /&#60;Synthetic&#62;/);
     assert.doesNotMatch(html, /<Synthetic>/);
     const handle = html.match(/name="handle" value="([^"]+)"/)[1];
     assert.equal((await form("/authorize", { handle, decision }, { origin })).status, 400);
-    const answer = await form("/authorize", { handle, decision }, { origin, cookie: checkCookie(page) });
-    assert.equal(answer.status, 302);
+    const cookie = checkCookie(page);
+    for (const foreignOrigin of ["null", "https://foreign.invalid"]) {
+      assert.equal((await form("/authorize", { handle, decision }, { origin: foreignOrigin, cookie })).status, 403);
+    }
+    const answer = await form("/authorize", { handle, decision }, { origin, cookie });
+    assert.equal(answer.status, 303);
+    assert.equal(answer.headers.get("referrer-policy"), "no-referrer");
     return answer;
   }
 
@@ -212,6 +222,11 @@ test("Given the Worker bundle when deployed locally then only the authorized own
   const list = await (await rpc(token, "tools/list")).json();
   assert.equal(list.result.tools.length, 5);
   assert.equal(providerCalls, 0);
+  const unconfigured = await (await rpc(token, "tools/call", { name: "get_account" })).json();
+  assert.equal(unconfigured.result.isError, true);
+  assert.equal(unconfigured.result.content[0].text, "SERVICE_NOT_CONFIGURED");
+  assert.equal(providerCalls, 0);
+  await runtime.setOptions(configured({ ...bindings, ...gameBindings, TEYVAT_ENABLED: "true" }));
   const wrong = await (await rpc(token, "tools/call", { name: "get_account", arguments: { uid: 99 } })).json();
   assert.equal(wrong.result.isError, true);
   assert.equal(providerCalls, 0);
