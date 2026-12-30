@@ -1,0 +1,14 @@
+{
+  "name": "teyvat-mcp-worker",
+  "private": true,
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "tsc",
+    "test": "npm run build && node --test tests/*.test.cjs",
+    "bundle": "wrangler deploy --dry-run --config wrangler.example.jsonc"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "wrangler": "4.177.0"
+  }
+}
