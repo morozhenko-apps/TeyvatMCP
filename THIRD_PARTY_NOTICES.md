@@ -1,0 +1,3 @@
+# Third-party notices
+
+TeyvatMCP is independent of HoYoverse and does not include game assets. Game names and data remain subject to their respective rights holders. It uses separately installed genshin.py (https://github.com/seriaati/genshin.py) and the MCP Python SDK (https://github.com/modelcontextprotocol/python-sdk). Preserve their upstream licenses and notices, and verify the resolved dependency licenses before any distribution. Enka.Network and Traveler.moe are external services, not bundled code. No third-party project source is copied into the runtime.
