@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "teyvat-mcp"
+version = "0.1.0"
+description = "Private read-only Genshin Impact MCP"
+requires-python = ">=3.12"
+dependencies = ["genshin==1.7.32", "mcp==1.29.0"]
+license = {file = "LICENSE"}
+
+[project.scripts]
+teyvat-mcp = "teyvat_mcp.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
