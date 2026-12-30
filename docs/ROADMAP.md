@@ -2,6 +2,10 @@
 
 Target: a self-hosted, single-owner, read-only MCP for Genshin Impact on Cloudflare Workers, independent of developer infrastructure. No always-on personal computer or hosted service dependency.
 
+## Current release scope
+
+Prioritize fresh personal account data and the existing five read tools. Leave recommendations and analysis to the MCP client. Review existing TypeScript HoYoLAB libraries and MCP implementations for endpoint compatibility, v2 credentials, Workers runtime compatibility, maintenance and licensing before choosing reuse or a minimal adapter. No third-party code reuse is approved solely by this roadmap.
+
 ## Migration
 1. Audit the existing genshin.py read contracts, regional endpoints, signing, errors and dependency licenses. Establish live Python baseline with owner approval; use synthetic fixtures in Git.
 2. Prove minimal TypeScript HoYoLAB adapter in Workers before porting the remaining tools. Allowlist reads only, validate configured UID and character membership, normalize errors, preserve source provenance and observation timestamps. No password login, reward claims or arbitrary endpoints.
@@ -14,6 +18,6 @@ Target: a self-hosted, single-owner, read-only MCP for Genshin Impact on Cloudfl
 9. Before public release, audit current and historical exposure, dependency licenses and advisories, CI artifacts and docs. Proposed Apache-2.0 requires explicit license change approval; retain current proprietary license until then. Publish only after owner approval.
 
 ## Later capabilities
-Public reference data, events, planner and additional statistics; evaluate inventory coverage without unsupported promises. Optional history only after explicit retention and deletion design.
+First investigate additional personal data: unequipped inventory, wish history and optional GOOD snapshot import, with separate access, provenance and security acceptance. Imported snapshots must never be represented as live data. Public reference data, events and optional Enka/Traveler.moe integrations are deferred until account access is accepted; prefer maintained upstream sources over a manually updated game database. No current commitment to server-side calculators, team planners or artifact optimizers. Optional history only after explicit retention and deletion design.
 
 No dates, public availability or feature success is implied by this roadmap.
