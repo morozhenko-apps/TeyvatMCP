@@ -11,8 +11,14 @@ from .config import ConfigError, owner_uid, read_credentials
 from .service import ReadError, ReadService
 
 
-def create_server(service: ReadService) -> FastMCP:
-    server = FastMCP("TeyvatMCP", log_level="ERROR")
+def create_server(
+    service: ReadService, *, auth=None, token_verifier=None
+) -> FastMCP:
+    if (auth is None) != (token_verifier is None):
+        raise ValueError("INVALID_AUTH_CONFIG")
+    server = FastMCP(
+        "TeyvatMCP", log_level="ERROR", auth=auth, token_verifier=token_verifier
+    )
     read_only = ToolAnnotations(readOnlyHint=True, destructiveHint=False,
                                 idempotentHint=True, openWorldHint=True)
 
